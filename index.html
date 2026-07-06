@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Water Billing Statement System</title>
+    <style>
+        :root {
+            --primary-color: #011312;
+            --secondary-color: #103b19;
+            --background-color: #f7fafc;
+            --card-background: #ffffff;
+            --text-color: #2d3748;
+            --border-color: #e2e8f0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background: var(--card-background);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--primary-color);
+            margin-bottom: 5px;
+            font-size: 24px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #718096;
+            margin-bottom: 25px;
+            font-size: 14px;
+        }
+
+        .counter-box {
+            background-color: #ebf8ff;
+            border: 1px solid #bee3f8;
+            color: #f3f3f3;
+            padding: 10px;
+            border-radius: 6px;
+            text-align: center;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        input[type="text"], input[type="number"], select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 14px;
+            transition: border-color 0.2s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--secondary-color);
+        }
+
+        button {
+            width: 100%;
+            background-color: var(--primary-color);
+            color: white;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        button:hover {
+            background-color: var(--secondary-color);
+        }
+
+        .statement-area {
+            margin-top: 25px;
+            border-top: 2px dashed var(--border-color);
+            padding-top: 20px;
+            display: none;
+        }
+
+        .statement-card {
+            background: #f8fafc;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+        }
+
+        .statement-title {
+            text-align: center;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+            color: #4a5568;
+        }
+
+        .statement-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .statement-row.total {
+            border-top: 1px solid var(--border-color);
+            padding-top: 8px;
+            font-weight: bold;
+            font-size: 16px;
+            color: var(--primary-color);
+        }
+
+        .status-message {
+            text-align: center;
+            font-size: 12px;
+            margin-top: 10px;
+            color: #718096;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Water Billing Statement</h1>
+        <p class="subtitle">Local Water District System</p>
+
+        <div class="counter-box">
+            Transactions Processed: <span id="transactionCount">0</span>
+        </div>
+
+        <form id="billingForm">
+            <div class="form-group">
+                <label for="customerName">Customer Name:</label>
+                <input type="text" id="customerName" placeholder="Enter full name" required>
+            </div>
+
+            <div class="form-group">
+                <label for="consumption">Water Consumption (m³):</label>
+                <input type="number" id="consumption" min="0" step="0.01" placeholder="Enter cubic meters consumed" required>
+            </div>
+
+            <div class="form-group">
+                <label for="customerType">Customer Type:</label>
+                <select id="customerType">
+                    <option value="Regular">Regular (No Discount)</option>
+                    <option value="Senior Citizen">Senior Citizen (25% Discount)</option>
+                    <option value="Solo Parent">Solo Parent (15% Discount)</option>
+                </select>
+            </div>
+
+            <button type="button" id="btnGenerate">Generate Bill</button>
+        </form>
+
+        <div class="status-message" id="statusMsg"></div>
+
+        
+        <div class="statement-area" id="statementArea">
+            <div class="statement-card">
+                <div class="statement-title">Official Billing Statement</div>
+                <div class="statement-row">
+                    <span>Customer Name:</span>
+                    <span id="outName" style="font-weight: 600;">-</span>
+                </div>
+                <div class="statement-row">
+                    <span>Customer Type:</span>
+                    <span id="outType">-</span>
+                </div>
+                <div class="statement-row">
+                    <span>Consumption:</span>
+                    <span id="outConsumption">-</span>
+                </div>
+                <div class="statement-row">
+                    <span>Gross Amount:</span>
+                    <span id="outGross">-</span>
+                </div>
+                <div class="statement-row" style="color: #e53e3e;">
+                    <span>Discount Applied:</span>
+                    <span id="outDiscount">-</span>
+                </div>
+                <div class="statement-row total">
+                    <span>Total Amount Due:</span>
+                    <span id="outTotal">-</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        
+        const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzX8fAi2Nda2tWzsdTjkKU5fH3toFD2wHtbp1SDV6ULAlV3gbGeK6rk4PG3km_s7sH7/exec";
+
+        let totalTransactions = 0;
+
+        document.getElementById('btnGenerate').addEventListener('click', function() {
+            
+            const nameInput = document.getElementById('customerName').value.trim();
+            const consumptionInput = document.getElementById('consumption').value;
+            const customerType = document.getElementById('customerType').value;
+            const statusMsg = document.getElementById('statusMsg');
+
+           
+            if (nameInput === "") {
+                alert("Please enter a customer name.");
+                return;
+            }
+            if (consumptionInput === "" || parseFloat(consumptionInput) < 0) {
+                alert("Please enter a valid water consumption amount (0 or above).");
+                return;
+            }
+
+            const consumption = parseFloat(consumptionInput);
+            let grossAmount = 0;
+            let remainingConsumption = consumption;
+
+
+            const tiers = [
+                { limit: 20, rate: 25.00 },
+                { limit: 20, rate: 35.00 }, 
+                { limit: 20, rate: 45.00 }, 
+                { limit: Infinity, rate: 60.00 } // Above 60
+            ];
+
+            for (let i = 0; i < tiers.length; i++) {
+                if (remainingConsumption > 0) {
+                    let currentChunk = Math.min(remainingConsumption, tiers[i].limit);
+                    grossAmount += currentChunk * tiers[i].rate;
+                    remainingConsumption -= currentChunk;
+                } else {
+                    break; 
+                }
+            }
+
+            
+            let discountPercentage = 0;
+            switch(customerType) {
+                case 'Senior Citizen':
+                    discountPercentage = 0.25;
+                    break;
+                case 'Solo Parent':
+                    discountPercentage = 0.15;
+                    break;
+                case 'Regular':
+                default:
+                    discountPercentage = 0.00;
+            }
+
+            let discountAmount = grossAmount * discountPercentage;
+            let totalAmountDue = grossAmount - discountAmount;
+
+            
+            totalTransactions++;
+            document.getElementById('transactionCount').innerText = totalTransactions;
+
+            
+            document.getElementById('outName').innerText = nameInput;
+            document.getElementById('outType').innerText = customerType;
+            document.getElementById('outConsumption').innerText = consumption.toFixed(2) + " m³";
+            document.getElementById('outGross').innerText = "₱" + grossAmount.toFixed(2);
+            document.getElementById('outDiscount').innerText = "-₱" + discountAmount.toFixed(2);
+            document.getElementById('outTotal').innerText = "₱" + totalAmountDue.toFixed(2);
+
+            document.getElementById('statementArea').style.display = 'block';
+
+            
+            if (WEB_APP_URL === "PASTE_YOUR_APPS_SCRIPT_WEB_APP_URL_HERE") {
+                statusMsg.innerText = "Bill generated locally. (Google Sheet URL not configured yet)";
+                statusMsg.style.color = "#dd6b20";
+                return;
+            }
+
+            statusMsg.innerText = "Saving transaction to Google Sheets...";
+            statusMsg.style.color = "#3182ce";
+
+            
+            const formData = new FormData();
+            formData.append("customerName", nameInput);
+            formData.append("consumption", consumption.toFixed(2));
+            formData.append("customerType", customerType);
+            formData.append("grossAmount", grossAmount.toFixed(2));
+            formData.append("discountAmount", discountAmount.toFixed(2));
+            formData.append("totalAmount", totalAmountDue.toFixed(2));
+
+            
+            fetch(WEB_APP_URL, {
+                method: "POST",
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if(data.status === "success") {
+                    statusMsg.innerText = "Transaction successfully saved to Google Sheets!";
+                    statusMsg.style.color = "#38a169";
+                } else {
+                    statusMsg.innerText = "Error saving data: " + data.message;
+                    statusMsg.style.color = "#e53e3e";
+                }
+            })
+            .catch(error => {
+                console.error("Error:", error);
+                statusMsg.innerText = "Network error. Failed to save transaction online.";
+                statusMsg.style.color = "#e53e3e";
+            });
+        });
+    </script>
+</body>
+</html>
